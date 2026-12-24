@@ -190,7 +190,7 @@ The second borrower uses connection 1
 
 ## 文档
 
-开发者文档介绍了连接与工厂、借用与归还、协程、进程和线程中的容量、健康检查、维护与需求、关闭、错误消息以及不要这样做的事项：[SuperKernel Pool](https://github.com/super-kernel/.github/blob/main/docs/components/pool.zh-CN.md)。
+开发者文档介绍了连接与工厂、借用与归还、协程、进程和线程中的容量、健康检查、维护与需求、关闭、错误消息以及不要这样做的事项：[SuperKernel Pool](https://github.com/super-kernel/.github/blob/main/docs/zh-CN/components/pool.md)。
 
 ## 许可证
 
