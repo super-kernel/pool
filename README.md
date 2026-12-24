@@ -190,7 +190,7 @@ The second borrower uses connection 1
 
 ## Documentation
 
-The developer documentation covers connections and factories, borrowing and returning, capacity in coroutines, processes, and threads, health checks, maintenance and demand, shutdown, the error messages, and what not to do: [SuperKernel Pool](https://github.com/super-kernel/.github/blob/main/docs/components/pool.md).
+The developer documentation covers connections and factories, borrowing and returning, capacity in coroutines, processes, and threads, health checks, maintenance and demand, shutdown, the error messages, and what not to do: [SuperKernel Pool](https://github.com/super-kernel/.github/blob/main/docs/en/components/pool.md).
 
 ## License
 
