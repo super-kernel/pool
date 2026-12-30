@@ -65,7 +65,7 @@ final class ProcessCapacityTest extends TestCase
     {
         $backend = new ProcessCapacity(1);
         $factory = new ConnectionFactory();
-        $owner = new Pool(new PoolOption($factory, $backend, 1));
+        $owner = new Pool(new PoolOption($factory, $backend));
         $connection = $owner->acquire();
         self::assertInstanceOf(Connection::class, $connection);
         $worker = new Process(static function (Process $process) use ($backend, $owner, $connection): void {
@@ -82,7 +82,7 @@ final class ProcessCapacityTest extends TestCase
                 } catch (PoolException) {
                     // Connections must be returned in the process that owns them.
                 }
-                $local = new Pool(new PoolOption(new ConnectionFactory(), $backend, 1));
+                $local = new Pool(new PoolOption(new ConnectionFactory(), $backend));
                 try {
                     $local->release($connection);
                     $process->exit(4);
@@ -118,7 +118,7 @@ final class ProcessCapacityTest extends TestCase
     public function testGlobalCloseRejectsAProcessWaiterAndStillAcceptsReturn(): void
     {
         $backend = new ProcessCapacity(1);
-        $owner = new Pool(new PoolOption(new ConnectionFactory(), $backend, 1));
+        $owner = new Pool(new PoolOption(new ConnectionFactory(), $backend));
         $connection = $owner->acquire();
         self::assertInstanceOf(Connection::class, $connection);
         $worker = new Process(static function (Process $process) use ($backend): void {

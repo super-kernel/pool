@@ -124,7 +124,6 @@ run(static function (): void {
     $pool = new Pool(new PoolOption(
         factory: new CounterConnectionFactory(),
         capacity: new CoroutineCapacity(2),
-        maxConnections: 2,
         waitTimeout: 0.5,
     ));
 
@@ -163,13 +162,13 @@ The second borrower uses connection 1
 | --- | --- | --- |
 | `SuperKernel\Pool\Contract\ConnectionInterface` | 接口 | 由调用方的连接实现：`connect()`、`isHealthy()`、`reconnect()`、`close()`。 |
 | `SuperKernel\Pool\Contract\ConnectionFactoryInterface` | 接口 | 由调用方的工厂实现：`create()` 返回一个新连接。 |
-| `SuperKernel\Pool\Config\PoolOption` | 类 | 连接池的工厂、容量、上限、等待超时、健康检查和频率策略。 |
+| `SuperKernel\Pool\Config\PoolOption` | 类 | 连接池的工厂、容量（其上限即连接池的大小）、等待超时、健康检查和频率策略。 |
 | `SuperKernel\Pool\Pool` | 类 | 借出、收回、维护和关闭连接。 |
 | `SuperKernel\Pool\Contract\PoolInterface` | 接口 | 连接池的操作，供接收连接池的代码使用。 |
 | `SuperKernel\Pool\Capacity\CoroutineCapacity` | 类 | 面向单个进程或线程内协程的容量。 |
 | `SuperKernel\Pool\Capacity\ProcessCapacity` | 类 | 由派生进程共享的容量。 |
 | `SuperKernel\Pool\Capacity\ThreadCapacity` | 类 | 由 Swoole 线程共享的容量。 |
-| `SuperKernel\Pool\Contract\CapacityInterface` | 接口 | 由自定义容量实现。 |
+| `SuperKernel\Pool\Contract\CapacityInterface` | 接口 | 上面三种容量的类型，只有它们实现它；不是扩展点。 |
 | `SuperKernel\Pool\Constants\HealthCheckMode` | 枚举 | `OnBorrow`、`OnReturn`、`OnBorrowAndReturn` 或 `Manual`。 |
 | `SuperKernel\Pool\Frequency\ConstantFrequency` | 类 | 用于维护的固定需求速率。 |
 | `SuperKernel\Pool\Frequency\SmartLowFrequency` | 类 | 根据借用尝试测得的需求速率。 |
@@ -186,7 +185,7 @@ The second borrower uses connection 1
 - 每个连接都要恰好归还一次给借出它的连接池；第二次归还或外来的连接会抛出 `The connection is not currently borrowed from this pool.`
 - 连接池属于创建它的进程或线程；从其他进程或线程使用它会抛出 `Create each resource-owning pool in its own process or thread.`
 - `close()` 之后，`acquire()` 会抛出 `SuperKernel\Pool\Exception\PoolClosedException`，已借出的连接会在归还时关闭。
-- `maxConnections` 必须等于容量的上限，超时必须是有限且非负的值；否则连接池会抛出 `Positive matching capacity and a finite timeout are required.`
+- 连接池的大小就是容量的上限，例如 `new CoroutineCapacity(2)` 为 `2`。等待超时必须是有限且非负的值；否则连接池会抛出 `SuperKernel\Pool\Exception\InvalidPoolConfigurationException`，例如 `The pool wait timeout must be finite and non-negative; INF given.`
 
 ## 文档
 

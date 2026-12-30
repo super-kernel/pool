@@ -65,7 +65,7 @@ final class ThreadCapacityTest extends TestCase
     public function testGlobalCloseNotifiesAThreadWaiterAndDefersBorrowerCleanup(): void
     {
         $backend = ThreadCapacity::create(1);
-        $owner = new Pool(new PoolOption(new ConnectionFactory(), $backend, 1));
+        $owner = new Pool(new PoolOption(new ConnectionFactory(), $backend));
         $connection = $owner->acquire();
         self::assertInstanceOf(Connection::class, $connection);
         $metrics = new Map();

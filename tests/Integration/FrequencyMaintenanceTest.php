@@ -27,7 +27,7 @@ final class FrequencyMaintenanceTest extends CoroutineTestCase
         $this->runCoroutine(static function (): void {
             $factory = new ConnectionFactory();
             $pool = new Pool(
-                new PoolOption($factory, new CoroutineCapacity(3), 3, frequency: new ConstantFrequency(0.0)),
+                new PoolOption($factory, new CoroutineCapacity(3), frequency: new ConstantFrequency(0.0)),
             );
             $pool->maintain(3);
             $connection = $pool->acquire();
@@ -52,7 +52,7 @@ final class FrequencyMaintenanceTest extends CoroutineTestCase
     {
         $this->runCoroutine(static function (): void {
             $factory = new ConnectionFactory();
-            $pool = new Pool(new PoolOption($factory, new CoroutineCapacity(3), 3));
+            $pool = new Pool(new PoolOption($factory, new CoroutineCapacity(3)));
             $pool->maintain(3);
             $pool->maintain(1);
 
@@ -71,7 +71,7 @@ final class FrequencyMaintenanceTest extends CoroutineTestCase
                 return $now;
             });
             $factory = new ConnectionFactory();
-            $pool = new Pool(new PoolOption($factory, new CoroutineCapacity(3), 3, frequency: $frequency));
+            $pool = new Pool(new PoolOption($factory, new CoroutineCapacity(3), frequency: $frequency));
             $pool->maintain(3);
             for ($index = 0; 10 > $index; ++$index) {
                 $connection = $pool->acquire();
@@ -100,7 +100,7 @@ final class FrequencyMaintenanceTest extends CoroutineTestCase
         $this->runCoroutine(static function (): void {
             $frequency = new SmartLowFrequency(windowSeconds: 10.0, clock: static fn(): float => 0.0);
             $pool = new Pool(
-                new PoolOption(new ConnectionFactory(), new CoroutineCapacity(1), 1, frequency: $frequency),
+                new PoolOption(new ConnectionFactory(), new CoroutineCapacity(1), frequency: $frequency),
             );
             $connection = $pool->acquire();
             try {
@@ -132,7 +132,7 @@ final class FrequencyMaintenanceTest extends CoroutineTestCase
         $this->runCoroutine(static function (): void {
             $factory = new ConnectionFactory();
             $backend = new CoroutineCapacity(3);
-            $pool = new Pool(new PoolOption($factory, $backend, 3, frequency: new ConstantFrequency(0.0)));
+            $pool = new Pool(new PoolOption($factory, $backend, frequency: new ConstantFrequency(0.0)));
             $pool->maintain(3);
             $failure = new RuntimeException('idle cleanup failed');
             $factory->closer = static fn(): never => throw $failure;
@@ -162,7 +162,7 @@ final class FrequencyMaintenanceTest extends CoroutineTestCase
                 return $now;
             });
             $factory = new ConnectionFactory();
-            $pool = new Pool(new PoolOption($factory, new CoroutineCapacity(2), 2, frequency: $frequency));
+            $pool = new Pool(new PoolOption($factory, new CoroutineCapacity(2), frequency: $frequency));
             $pool->maintain(2);
             $now = -1.0;
             try {
@@ -188,7 +188,7 @@ final class FrequencyMaintenanceTest extends CoroutineTestCase
             });
             $factory = new ConnectionFactory();
             $backend = new CoroutineCapacity(1);
-            $pool = new Pool(new PoolOption($factory, $backend, 1, frequency: $frequency));
+            $pool = new Pool(new PoolOption($factory, $backend, frequency: $frequency));
             $connection = $pool->acquire();
             self::assertInstanceOf(Connection::class, $connection);
             $pool->close();

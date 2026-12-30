@@ -41,7 +41,7 @@ final class SharedWorker
                 throw new RuntimeException('Resource cleanup was duplicated.');
             }
         };
-        $pool = new Pool(new PoolOption($factory, $backend, $backend->capacity(), 5));
+        $pool = new Pool(new PoolOption($factory, $backend, 5));
         for ($index = 0; 8 > $index; ++$index) {
             $connection = $pool->acquire();
             Assert::assertInstanceOf(Connection::class, $connection);

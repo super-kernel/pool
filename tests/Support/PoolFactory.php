@@ -18,18 +18,17 @@ final class PoolFactory
      * @return Pool<Connection>
      *
      * @throws InvalidArgumentException          When the channel capacity is not positive
-     * @throws InvalidPoolConfigurationException When pool limits are invalid or the channel capacity differs
+     * @throws InvalidPoolConfigurationException When the wait timeout is not finite and non-negative
      */
     public static function create(
         ConnectionFactory $factory,
-        int               $maxConnections = 10,
+        int               $capacity = 10,
         float             $waitTimeout = 1.0,
     ): Pool
     {
         return new Pool(new PoolOption(
             $factory,
-            new CoroutineCapacity($maxConnections),
-            $maxConnections,
+            new CoroutineCapacity($capacity),
             $waitTimeout,
         ));
     }
