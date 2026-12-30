@@ -124,7 +124,6 @@ run(static function (): void {
     $pool = new Pool(new PoolOption(
         factory: new CounterConnectionFactory(),
         capacity: new CoroutineCapacity(2),
-        maxConnections: 2,
         waitTimeout: 0.5,
     ));
 
@@ -163,13 +162,13 @@ The second borrower uses connection 1
 | --- | --- | --- |
 | `SuperKernel\Pool\Contract\ConnectionInterface` | Interface | Implemented by the caller's connection: `connect()`, `isHealthy()`, `reconnect()`, `close()`. |
 | `SuperKernel\Pool\Contract\ConnectionFactoryInterface` | Interface | Implemented by the caller's factory: `create()` returns a new connection. |
-| `SuperKernel\Pool\Config\PoolOption` | Class | The pool's factory, capacity, limit, wait timeout, health checks, and frequency policy. |
+| `SuperKernel\Pool\Config\PoolOption` | Class | The pool's factory, capacity, whose limit is the pool's size, wait timeout, health checks, and frequency policy. |
 | `SuperKernel\Pool\Pool` | Class | Lends, takes back, maintains, and closes connections. |
 | `SuperKernel\Pool\Contract\PoolInterface` | Interface | The pool's operations, for code that receives a pool. |
 | `SuperKernel\Pool\Capacity\CoroutineCapacity` | Class | Capacity for the coroutines of one process or thread. |
 | `SuperKernel\Pool\Capacity\ProcessCapacity` | Class | Capacity shared by forked processes. |
 | `SuperKernel\Pool\Capacity\ThreadCapacity` | Class | Capacity shared by Swoole threads. |
-| `SuperKernel\Pool\Contract\CapacityInterface` | Interface | Implemented by a custom capacity. |
+| `SuperKernel\Pool\Contract\CapacityInterface` | Interface | The type of the three capacities above, which alone implement it; not an extension point. |
 | `SuperKernel\Pool\Constants\HealthCheckMode` | Enum | `OnBorrow`, `OnReturn`, `OnBorrowAndReturn`, or `Manual`. |
 | `SuperKernel\Pool\Frequency\ConstantFrequency` | Class | A fixed demand rate for maintenance. |
 | `SuperKernel\Pool\Frequency\SmartLowFrequency` | Class | A demand rate measured from borrow attempts. |
@@ -186,7 +185,7 @@ The second borrower uses connection 1
 - Return every connection exactly once to the pool that lent it; a second return or a foreign connection raises `The connection is not currently borrowed from this pool.`
 - A pool belongs to the process or thread that created it; using it from another raises `Create each resource-owning pool in its own process or thread.`
 - After `close()`, `acquire()` raises `SuperKernel\Pool\Exception\PoolClosedException`, and borrowed connections are closed when they are returned.
-- `maxConnections` must equal the capacity's limit, and the timeout must be finite and not negative; otherwise the pool raises `Positive matching capacity and a finite timeout are required.`
+- The pool's size is its capacity's limit, such as `2` for `new CoroutineCapacity(2)`. The wait timeout must be finite and not negative; otherwise the pool raises `SuperKernel\Pool\Exception\InvalidPoolConfigurationException` with, for example, `The pool wait timeout must be finite and non-negative; INF given.`
 
 ## Documentation
 

@@ -31,7 +31,7 @@ final class MaintenanceTest extends CoroutineTestCase
         $this->runCoroutine(function (): void {
             $factory = new ConnectionFactory();
             $backend = new CoroutineCapacity(1);
-            $pool = new Pool(new PoolOption($factory, $backend, 1));
+            $pool = new Pool(new PoolOption($factory, $backend));
             $connection = $pool->acquire();
             $started = new Channel(1);
             $finish = new Channel(1);
@@ -80,7 +80,7 @@ final class MaintenanceTest extends CoroutineTestCase
 
                     return true;
                 };
-                $pool = new Pool(new PoolOption($factory, new CoroutineCapacity(1), 1, healthChecks: $mode));
+                $pool = new Pool(new PoolOption($factory, new CoroutineCapacity(1), healthChecks: $mode));
                 $first = $pool->acquire();
                 $pool->maintain(1);
                 self::assertSame(0, $checks);
@@ -104,7 +104,7 @@ final class MaintenanceTest extends CoroutineTestCase
         $this->runCoroutine(static function (): void {
             $factory = new ConnectionFactory();
             $pool = new Pool(
-                new PoolOption($factory, new CoroutineCapacity(2), 2, healthChecks: HealthCheckMode::Manual),
+                new PoolOption($factory, new CoroutineCapacity(2), healthChecks: HealthCheckMode::Manual),
             );
             $pool->maintain(2);
             self::assertCount(2, $factory->created);
@@ -131,7 +131,7 @@ final class MaintenanceTest extends CoroutineTestCase
 
                 return new Connection();
             };
-            $pool = new Pool(new PoolOption($factory, new CoroutineCapacity(2), 2));
+            $pool = new Pool(new PoolOption($factory, new CoroutineCapacity(2)));
             $done = new Channel(2);
             $this->startCoroutine(static function () use ($pool, $done): void {
                 $pool->maintain(2);
@@ -158,7 +158,7 @@ final class MaintenanceTest extends CoroutineTestCase
         $this->runCoroutine(static function (): void {
             $factory = new ConnectionFactory();
             $backend = new CoroutineCapacity(1);
-            $pool = new Pool(new PoolOption($factory, $backend, 1, healthChecks: HealthCheckMode::OnReturn));
+            $pool = new Pool(new PoolOption($factory, $backend, healthChecks: HealthCheckMode::OnReturn));
             $connection = $pool->acquire();
             $failure = new RuntimeException('health failed');
             $factory->healthCheck = static fn(): never => throw $failure;
@@ -265,7 +265,7 @@ final class MaintenanceTest extends CoroutineTestCase
     public function testSharedMaintenanceRejectsAnUnsupportedIdleMinimum(): void
     {
         $backend = new ProcessCapacity(1);
-        $pool = new Pool(new PoolOption(new ConnectionFactory(), $backend, 1));
+        $pool = new Pool(new PoolOption(new ConnectionFactory(), $backend));
         try {
             $pool->maintain(1);
             self::fail('Shared clients cannot be retained as transferable idle resources.');

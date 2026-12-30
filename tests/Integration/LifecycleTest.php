@@ -28,7 +28,7 @@ final class LifecycleTest extends CoroutineTestCase
         $this->runCoroutine(static function (): void {
             $factory = new ConnectionFactory();
             $capacity = new CoroutineCapacity(3);
-            $pool = new Pool(new PoolOption($factory, $capacity, 3));
+            $pool = new Pool(new PoolOption($factory, $capacity));
             $pool->maintain();
             self::assertCount(3, $factory->created);
             self::assertSame(3, $capacity->capacity());
@@ -68,7 +68,7 @@ final class LifecycleTest extends CoroutineTestCase
     {
         $this->runCoroutine(static function (): void {
             $factory = new ConnectionFactory();
-            $pool = new Pool(new PoolOption($factory, new CoroutineCapacity(3), 3));
+            $pool = new Pool(new PoolOption($factory, new CoroutineCapacity(3)));
             $pool->maintain();
             $factory->created[1]->healthy = false;
             $factory->created[2]->healthy = false;
@@ -87,7 +87,7 @@ final class LifecycleTest extends CoroutineTestCase
     {
         $this->runCoroutine(static function (): void {
             $factory = new ConnectionFactory();
-            $pool = new Pool(new PoolOption($factory, new CoroutineCapacity(2), 2));
+            $pool = new Pool(new PoolOption($factory, new CoroutineCapacity(2)));
             $pool->maintain();
             foreach ($factory->created as $connection) {
                 $connection->healthy = false;
@@ -110,7 +110,7 @@ final class LifecycleTest extends CoroutineTestCase
                 return $now;
             });
             $factory = new ConnectionFactory();
-            $pool = new Pool(new PoolOption($factory, new CoroutineCapacity(3), 3, frequency: $frequency));
+            $pool = new Pool(new PoolOption($factory, new CoroutineCapacity(3), frequency: $frequency));
             $pool->maintain(1);
             self::assertCount(3, $factory->created);
             $now = 20.0;
@@ -135,7 +135,7 @@ final class LifecycleTest extends CoroutineTestCase
         $this->runCoroutine(static function (): void {
             $factory = new ConnectionFactory();
             $capacity = new CoroutineCapacity(2);
-            $pool = new Pool(new PoolOption($factory, $capacity, 2));
+            $pool = new Pool(new PoolOption($factory, $capacity));
             $failure = new RuntimeException('establishment failed');
             $failed = new Connection();
             $failed->connector = static fn(): never => throw $failure;
@@ -162,7 +162,7 @@ final class LifecycleTest extends CoroutineTestCase
         $this->runCoroutine(static function (): void {
             $factory = new ConnectionFactory();
             $capacity = new CoroutineCapacity(1);
-            $pool = new Pool(new PoolOption($factory, $capacity, 1));
+            $pool = new Pool(new PoolOption($factory, $capacity));
             $failure = new RuntimeException('establishment failed');
             $failed = new Connection();
             $failed->connector = static fn(): never => throw $failure;
@@ -200,9 +200,9 @@ final class LifecycleTest extends CoroutineTestCase
         $this->runCoroutine(static function (): void {
             $capacity = new ProcessCapacity(1);
             $factory = new ConnectionFactory();
-            $first = new Pool(new PoolOption($factory, $capacity, 1));
+            $first = new Pool(new PoolOption($factory, $capacity));
             $otherFactory = new ConnectionFactory();
-            $second = new Pool(new PoolOption($otherFactory, $capacity, 1));
+            $second = new Pool(new PoolOption($otherFactory, $capacity));
             $connection = $first->acquire();
             $failure = new RuntimeException('cleanup failed');
             $factory->closer = static fn(): never => throw $failure;
@@ -235,7 +235,7 @@ final class LifecycleTest extends CoroutineTestCase
         $this->runCoroutine(static function (): void {
             $factory = new ConnectionFactory();
             $capacity = new CoroutineCapacity(1);
-            $pool = new Pool(new PoolOption($factory, $capacity, 1));
+            $pool = new Pool(new PoolOption($factory, $capacity));
             $connection = $pool->acquire();
             $pool->discard($connection);
             $ready = new Channel(1);

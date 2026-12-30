@@ -26,6 +26,8 @@ use Throwable;
 
 use function array_reverse;
 use function is_finite;
+use function sprintf;
+use function var_export;
 
 /**
  * @template T of ConnectionInterface
@@ -61,18 +63,27 @@ final class Pool implements PoolInterface
     /**
      * @param PoolOption<T> $option
      *
-     * @throws InvalidPoolConfigurationException When pool limits are invalid or backend capacity differs
+     * @throws InvalidPoolConfigurationException When the capacity is not positive or the wait timeout is not finite and
+     *                                           non-negative
      * @throws PoolException                     When an owner identity cannot be generated
      */
     public function __construct(private readonly PoolOption $option)
     {
-        $capacity = $option->maxConnections();
         $timeout = $option->waitTimeout();
         $this->backend = $option->capacity();
-        if (1 > $capacity || !is_finite($timeout) || 0 > $timeout || $this->backend->capacity() !== $capacity) {
-            throw new InvalidPoolConfigurationException(
-                'Positive matching capacity and a finite timeout are required.',
-            );
+        $capacity = $this->backend->capacity();
+        if (1 > $capacity) {
+            throw new InvalidPoolConfigurationException(sprintf(
+                'The pool capacity must be positive; %s reports %d.',
+                $this->backend::class,
+                $capacity,
+            ));
+        }
+        if (!is_finite($timeout) || 0 > $timeout) {
+            throw new InvalidPoolConfigurationException(sprintf(
+                'The pool wait timeout must be finite and non-negative; %s given.',
+                var_export($timeout, true),
+            ));
         }
         $factory = $option->factory();
         $this->healthChecks = $option->healthChecks();

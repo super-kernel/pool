@@ -9,7 +9,12 @@ use SuperKernel\Pool\Exception\PoolClosedException;
 use SuperKernel\Pool\Exception\PoolException;
 use SuperKernel\Pool\Exception\PoolTimeoutException;
 
-/** Coordinates capacity while connections and object-based returns remain local to their pool. */
+/**
+ * Coordinates capacity while connections and object-based returns remain local to their pool.
+ *
+ * Its limit is the pool's size. Only the bundled CoroutineCapacity, ProcessCapacity and ThreadCapacity implement it;
+ * it is not an extension point, and its methods may grow in a minor release. Type against it to accept any of them.
+ */
 interface CapacityInterface
 {
     /** @return positive-int Maximum outstanding reservations, including creation and cleanup */
