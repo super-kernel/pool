@@ -146,7 +146,7 @@ run(static function (): void {
 
 ```bash
 skernel build
-php bin/pool.php
+skernel php bin/pool.php
 ```
 
 它会打印：
